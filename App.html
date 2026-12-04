@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerNexus AI — Agentic Career Ecosystem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <div id="app" class="min-h-screen flex flex-col"></div>
+
+  <script>
+    // ========================================================================
+    // 1. CONSTANTS, DEMONSTRATION CATALOGS & INITIAL STATE
+    // ========================================================================
+    const ALL_DEGREES = [
+      'BA', 'BBA', 'BCA', 'BSc', 'BCom', 'BE', 'BTech',
+      'BPharm', 'BEd', 'MA', 'MBA', 'MCA', 'MSc', 'MCom',
+      'MTech', 'Diploma', 'Other UG / PG'
+    ];
+
+    const ALL_DOMAINS = [
+      'Artificial Intelligence', 'Machine Learning', 'Data Analytics', 'Data Science',
+      'Generative AI', 'Agentic AI', 'Python Development', 'Web Development',
+      'Full Stack Development', 'Java Development', 'Cloud Computing', 'Cybersecurity',
+      'Business Analytics', 'Digital Marketing', 'Finance', 'Human Resources',
+      'Management', 'Product & Strategy'
+    ];
+
+    const AGENT_ROSTER = [
+      { id: 'career_guidance', name: 'A. Career Guidance Agent', desc: 'Aligns degree, interests, compensation & location into pathways.' },
+      { id: 'resume_builder', name: 'B. Resume Building Agent', desc: 'Writes ATS summaries, project impact bullets & tailored versions.' },
+      { id: 'job_search', name: 'C. Job Search Agent', desc: 'Discovers & filters fresher and full-time roles across companies.' },
+      { id: 'internship_search', name: 'D. Internship Search Agent', desc: 'Matches internships & platform-managed 6-month cohorts.' },
+      { id: 'resume_matching', name: 'E. Resume Matching Agent', desc: 'Calculates match %, identifies skill gaps & tailors cover letters.' },
+      { id: 'interview_prep', name: 'F. Interview Preparation Agent', desc: 'Generates technical, HR, behavioural & coding questions & rubrics.' },
+      { id: 'skill_dev', name: 'G. Skill Development Agent', desc: 'Builds phased learning roadmaps & certification milestones.' },
+      { id: 'app_tracking', name: 'H. Application Tracking Agent', desc: 'Manages pipeline status & enforces human approval before external links.' }
+    ];
+
+    const SAMPLE_OPPORTUNITIES = [
+      {
+        id: 'opp-101',
+        company: 'Google',
+        logo: 'G',
+        accent: 'bg-blue-600',
+        title: 'Software Engineer, Early Career / University Graduate',
+        type: 'Full-Time Job',
+        experience: 'Fresher (0-1 yr)',
+        degrees: ['BTech', 'BE', 'MTech', 'MCA'],
+        domain: 'Full Stack Development',
+        location: 'Bengaluru, India',
+        mode: 'Hybrid',
+        pay: 'Competitive CTC (Sample Feed)',
+        deadline: '2027-01-20',
+        updated: '2026-12-01',
+        isSample: true,
+        eligibility: 'BTech / BE / MTech / MCA in CS or related discipline; strong fundamentals.',
+        desc: 'Build scalable web systems, developer tooling, and reliable distributed services with cross-functional engineering teams.',
+        skills: ['Python', 'JavaScript / TypeScript', 'Data Structures', 'SQL', 'System Design'],
+        url: 'https://www.google.com/about/careers/applications/'
+      },
+      {
+        id: 'opp-102',
+        company: 'Microsoft',
+        logo: 'MS',
+        accent: 'bg-sky-600',
+        title: 'AI & Cloud Associate Engineer Intern',
+        type: 'Internship',
+        experience: 'Fresher / Intern',
+        degrees: ['BTech', 'BE', 'BCA', 'BSc', 'MCA', 'MTech'],
+        domain: 'Cloud Computing',
+        location: 'Hyderabad, India',
+        mode: 'Hybrid',
+        pay: 'Monthly Stipend (Sample Feed)',
+        deadline: '2027-01-25',
+        updated: '2026-12-02',
+        isSample: true,
+        eligibility: 'Final/pre-final year students or freshers with cloud, API, or software fundamentals.',
+        desc: 'Prototype cloud-backed APIs, telemetry pipelines, and AI-assisted productivity workflows.',
+        skills: ['Python', 'Cloud Computing', 'REST APIs', 'SQL', 'Git'],
+        url: 'https://careers.microsoft.com/'
+      },
+      {
+        id: 'opp-103',
+        company: 'NVIDIA',
+        logo: 'NV',
+        accent: 'bg-emerald-600',
+        title: 'Agentic AI & Inference Systems Intern',
+        type: 'Internship',
+        experience: 'Fresher / Intern',
+        degrees: ['BTech', 'BE', 'MTech', 'MSc'],
+        domain: 'Agentic AI',
+        location: 'Pune, India',
+        mode: 'Onsite',
+        pay: 'Competitive Stipend (Sample Feed)',
+        deadline: '2027-01-18',
+        updated: '2026-12-03',
+        isSample: true,
+        eligibility: 'Strong Python, ML/LLM evaluation, and structured reasoning skills.',
+        desc: 'Benchmark tool-calling agents, retrieval quality, and inference latency across workloads.',
+        skills: ['Python', 'Machine Learning', 'Generative AI', 'Evaluation'],
+        url: 'https://www.nvidia.com/en-us/about-nvidia/careers/'
+      },
+      {
+        id: 'opp-104',
+        company: 'Deloitte',
+        logo: 'DL',
+        accent: 'bg-teal-700',
+        title: 'Business & Data Analytics Analyst',
+        type: 'Full-Time Job',
+        experience: 'Fresher',
+        degrees: ['BTech', 'BE', 'BBA', 'BCom', 'MBA', 'MSc', 'BSc'],
+        domain: 'Business Analytics',
+        location: 'Mumbai, India',
+        mode: 'Hybrid',
+        pay: 'Competitive Analyst CTC (Sample Feed)',
+        deadline: '2027-02-02',
+        updated: '2026-12-02',
+        isSample: true,
+        eligibility: 'Graduates with analytical reasoning, SQL/spreadsheets, and stakeholder communication.',
+        desc: 'Translate operational and financial datasets into executive insights and decision models.',
+        skills: ['SQL', 'Data Analytics', 'Excel / BI', 'Communication'],
+        url: 'https://www2.deloitte.com/ui/en/careers.html'
+      },
+      {
+        id: 'opp-105',
+        company: 'JPMorgan Chase',
+        logo: 'JP',
+        accent: 'bg-indigo-700',
+        title: 'Quantitative & Financial Risk Analyst (Fresher)',
+        type: 'Full-Time Job',
+        experience: 'Fresher (0-1 yr)',
+        degrees: ['BTech', 'BE', 'BCom', 'BBA', 'MSc', 'MBA'],
+        domain: 'Finance',
+        location: 'Mumbai / Remote-Hybrid',
+        mode: 'Hybrid',
+        pay: 'Competitive CTC (Sample Feed)',
+        deadline: '2027-02-05',
+        updated: '2026-12-03',
+        isSample: true,
+        eligibility: 'Strong quantitative aptitude, financial/data literacy, and structured problem solving.',
+        desc: 'Analyze risk metrics, build automated reconciliation checks, and support financial reporting.',
+        skills: ['SQL', 'Python', 'Finance & Risk', 'Analytical Thinking'],
+        url: 'https://careers.jpmorgan.com/'
+      },
+      {
+        id: 'opp-106',
+        company: 'TCS',
+        logo: 'TCS',
+        accent: 'bg-slate-700',
+        title: 'Full Stack & Python Developer (Fresher)',
+        type: 'Full-Time Job',
+        experience: 'Fresher',
+        degrees: ['BTech', 'BE', 'BCA', 'BSc', 'MCA', 'MSc', 'Diploma'],
+        domain: 'Python Development',
+        location: 'Remote / Pan-India',
+        mode: 'Remote',
+        pay: 'Fresher Package (Sample Feed)',
+        deadline: '2027-02-10',
+        updated: '2026-12-01',
+        isSample: true,
+        eligibility: 'Eligible graduates/diploma holders with web or Python programming basics.',
+        desc: 'Develop web applications, integrate APIs, and collaborate in agile delivery teams.',
+        skills: ['Python', 'HTML / CSS / JS', 'SQL', 'Git'],
+        url: 'https://www.tcs.com/careers'
+      },
+      {
+        id: 'opp-107',
+        company: 'Amazon',
+        logo: 'AZ',
+        accent: 'bg-amber-600',
+        title: 'Operations & Supply Chain Data Intern',
+        type: 'Internship',
+        experience: 'Fresher / Intern',
+        degrees: ['BTech', 'BE', 'BBA', 'BCom', 'MBA'],
+        domain: 'Data Science',
+        location: 'Chennai, India',
+        mode: 'Onsite',
+        pay: 'Monthly Stipend (Sample Feed)',
+        deadline: '2027-01-29',
+        updated: '2026-12-04',
+        isSample: true,
+        eligibility: 'Analytical mindset with SQL, Python/R, or operations metrics experience.',
+        desc: 'Analyze fulfillment throughput, forecast demand patterns, and automate operational KPIs.',
+        skills: ['SQL', 'Data Science', 'Python', 'Problem Solving'],
+        url: 'https://www.amazon.jobs/'
+      },
+      {
+        id: 'opp-108',
+        company: 'Cisco',
+        logo: 'CS',
+        accent: 'bg-cyan-700',
+        title: 'Cybersecurity & Cloud Operations Intern',
+        type: 'Internship',
+        experience: 'Fresher / Intern',
+        degrees: ['BTech', 'BE', 'BCA', 'BSc', 'MCA', 'Diploma'],
+        domain: 'Cybersecurity',
+        location: 'Bengaluru, India',
+        mode: 'Hybrid',
+        pay: 'Monthly Stipend (Sample Feed)',
+        deadline: '2027-02-01',
+        updated: '2026-12-03',
+        isSample: true,
+        eligibility: 'Interest in network security, cloud posture, and incident response automation.',
+        desc: 'Assist security engineers with threat triage, access policy audits, and telemetry dashboards.',
+        skills: ['Cybersecurity', 'Cloud Computing', 'Networking', 'Python'],
+        url: 'https://jobs.cisco.com/'
+      }
+    ];
+
+    const SIX_MONTH_STAGES = [
+      { month: 1, title: 'Orientation & Fundamentals', focus: 'Domain foundations, tooling setup, ethics & baseline assessment.' },
+      { month: 2, title: 'Technical Training & Practical Exercises', focus: 'Hands-on labs, architecture patterns, and weekly mentor check-ins.' },
+      { month: 3, title: 'Mini Projects', focus: 'Two scoped mini-projects with rubric review and documentation.' },
+      { month: 4, title: 'Advanced Assignments & Implementation', focus: 'Production workflows, edge-case testing, and performance tuning.' },
+      { month: 5, title: 'Major Industry-Oriented Project', focus: 'Capstone system build with milestone reviews and version control.' },
+      { month: 6, title: 'Final Project, Evaluation & Presentation', focus: 'Capstone demo, mentor evaluation, and certificate/LOR eligibility review.' }
+    ];
+
+    const RESUME_TEMPLATES = [
+      {
+        id: 'executive_photo',
+        name: 'Executive Photo Modern',
+        badge: 'Two-Column + Photo',
+        desc: 'Crisp portrait frame, contact & skills sidebar, experience, projects, and education.'
+      },
+      {
+        id: 'ats_clean',
+        name: 'Minimalist ATS Clean',
+        badge: 'High-Contrast ATS',
+        desc: 'Single-column typographic layout with optional compact portrait and clean section flow.'
+      },
+      {
+        id: 'creative_accent',
+        name: 'Creative Glass & Accent',
+        badge: 'Gradient Header + Photo',
+        desc: 'Vibrant header banner with portrait framing, featured projects, skills, and credentials.'
+      },
+      {
+        id: 'academic_fresher',
+        name: 'Academic & Fresher Structured',
+        badge: 'Education & Internships',
+        desc: 'Structured education-first layout highlighting CGPA/marks, internships, and projects.'
+      }
+    ];
+
+    const STUDIO_PORTRAITS = [
+      {
+        id: 'p1',
+        label: 'Warm Studio Portrait A',
+        url: 'https://placehold.co/240x240/e2e8f0/1e293b?text=Portrait+A'
+      },
+      {
+        id: 'p2',
+        label: 'Warm Studio Portrait B',
+        url: 'https://placehold.co/240x240/dbeafe/1e3a8a?text=Portrait+B'
+      },
+      {
+        id: 'p3',
+        label: 'Warm Studio Portrait C',
+        url: 'https://placehold.co/240x240/fef3c7/78350f?text=Portrait+C'
+      }
+    ];
+
+    const INTERVIEW_BANK = {
+      Technical: [
+        'How do you design a multi-agent workflow so agents stay grounded, deterministic, and safe against tool errors?',
+        'Explain how you index relational tables and handle pagination or caching when read traffic spikes.'
+      ],
+      'Resume-Based': [
+        'Walk me through your flagship project: what problem did it solve, what trade-offs did you make, and how did you verify results?'
+      ],
+      HR: [
+        'How do you prioritize competing tasks under tight deadlines, and how do you communicate blockers early?'
+      ],
+      Behavioural: [
+        'Tell me about a time you received critical feedback on your work—how did you respond and improve?'
+      ],
+      Coding: [
+        'Given an array of integers and a target sum, explain two approaches to find pairs and compare their time and space complexity.'
+      ]
+    };
+
+    const state = {
+      darkMode: false,
+      portal: 'user',
+      nav: 'dashboard',
+      mobileNavOpen: false,
+      session: {
+        active: true,
+        userName: 'Arjun Mehta',
+        email: 'arjun.mehta@careernexus.demo',
+        method: 'Demo Session (OAuth / Email Ready)',
+        emailVerified: true
+      },
+      authModal: { open: false, tab: 'login', email: 'arjun.mehta@careernexus.demo', name: '', degree: 'BTech' },
+      admin: {
+        authenticated: false,
+        username: 'Mantasha',
+        passkey: '',
+        error: '',
+        search: '',
+        degreeFilter: 'ALL',
+        statusFilter: 'ALL',
+        users: [
+          { id: 'u-1', name: 'Arjun Mehta', email: 'arjun.mehta@careernexus.demo', degree: 'BTech', domain: 'Agentic AI', location: 'Valsad, India', status: 'Active', internProgress: 65, certStatus: 'Evaluated Milestone Ready' },
+          { id: 'u-2', name: 'Rohan Mehta (Sample)', email: 'rohan.m@example.edu', degree: 'MBA', domain: 'Business Analytics', location: 'Mumbai, India', status: 'Active', internProgress: 85, certStatus: 'Capstone Under Review' },
+          { id: 'u-3', name: 'Kavya Nair (Sample)', email: 'kavya.n@example.edu', degree: 'BSc', domain: 'Data Science', location: 'Bengaluru, India', status: 'Active', internProgress: 100, certStatus: 'Verified Issued' },
+          { id: 'u-4', name: 'Siddharth Joshi (Sample)', email: 'sid.j@example.edu', degree: 'BCom', domain: 'Finance', location: 'Ahmedabad, India', status: 'Inactive', internProgress: 30, certStatus: 'In Progress' }
+        ],
+        companies: [
+          { id: 'c-1', name: 'Google', domain: 'Full Stack Development', contact: 'university-sample@google.example', verified: true },
+          { id: 'c-2', name: 'Microsoft', domain: 'Cloud Computing', contact: 'earlycareer-sample@ms.example', verified: true },
+          { id: 'c-3', name: 'NVIDIA', domain: 'Agentic AI', contact: 'internships-sample@nvidia.example', verified: true },
+          { id: 'c-4', name: 'Deloitte', domain: 'Business Analytics', contact: 'campus-sample@deloitte.example', verified: true }
+        ],
+        programs: [
+          { id: 'p-1', domain: 'Agentic AI', duration: '6 Months', mentor: 'Dr. Kavita Deshmukh (Demo Mentor)', tasks: 12, status: 'Active' },
+          { id: 'p-2', domain: 'Full Stack Development', duration: '6 Months', mentor: 'Rahul Kulkarni (Demo Mentor)', tasks: 12, status: 'Active' },
+          { id: 'p-3', domain: 'Business Analytics', duration: '6 Months', mentor: 'Neha Sharma (Demo Mentor)', tasks: 10, status: 'Active' }
+        ],
+        newCompName: '',
+        newCompDomain: 'Artificial Intelligence',
+        newProgDomain: 'Data Science',
+        newProgMentor: 'Prof. Arvind Patel (Demo Mentor)'
+      },
+      profile: {
+        id: 'usr-arjun-001',
+        fullName: 'Arjun Mehta',
+        photoUrl: 'https://placehold.co/96x96/4f46e5/ffffff?text=AM',
+        resumeAgentUrl: 'https://careernexus.demo/agent/arjun-mehta-resume-ai',
+        email: 'arjun.mehta@careernexus.demo',
+        phone: '+91 98250 00000',
+        location: 'Valsad, Gujarat, India',
+        linkedin: 'https://linkedin.com/in/arjun-mehta-sample',
+        github: 'https://github.com/arjun-mehta-sample',
+        portfolio: 'https://careernexus.demo/arjun',
+        privacy: 'recruiter_only',
+        education: {
+          degree: 'BTech',
+          college: 'Sarvajanik / GTU Affiliated Institute (Sample)',
+          university: 'Gujarat Technological University',
+          gradYear: '2026',
+          score: '8.9 CGPA',
+          specialization: 'Computer Science & AI Systems'
+        },
+        technicalSkills: ['Python', 'JavaScript / TypeScript', 'SQL', 'Machine Learning', 'Generative AI', 'REST APIs', 'Git'],
+        softSkills: ['System Thinking', 'Technical Writing', 'Team Leadership', 'Presentation'],
+        projects: [
+          {
+            id: 'prj-1',
+            title: 'CareerNexus Agentic Copilot',
+            stack: 'Python, FastAPI, LangGraph, SQL, Chart.js',
+            summary: 'Multi-agent career & interview assistant with human-in-the-loop approval and resume tailoring.'
+          },
+          {
+            id: 'prj-2',
+            title: '3D Interactive Anatomy & Clinical Explorer',
+            stack: 'Three.js, WebGL, HTML/CSS/JS',
+            summary: 'Interactive anatomical & clinical visualization workspace with structured organ insights.'
+          }
+        ],
+        certifications: [
+          { id: 'crt-1', name: 'Foundations of AI & Data Workflows', issuer: 'CareerNexus Learning (Sample)', year: '2026' }
+        ],
+        experience: [
+          {
+            id: 'exp-1',
+            role: 'AI & Full-Stack Intern',
+            org: 'CareerNexus Six-Month Program (Platform-Managed)',
+            period: '2026 (Months 1–4 Active)',
+            highlights: 'Built multi-agent workflows, analytics dashboards, and verified evaluation modules.'
+          }
+        ],
+        achievements: ['Hackathon Finalist — AI & Productivity Track (Sample)'],
+        careerGoal: 'Build reliable AI-powered software products & intelligent career systems.'
+      },
+      discovery: {
+        degree: 'BTech',
+        subjects: 'Data Structures, Databases, Applied AI & Statistics',
+        techSkills: 'Python, SQL, JavaScript, Machine Learning',
+        softSkills: 'Problem Solving, Structured Communication',
+        interests: 'Agentic AI, full-stack product engineering, analytics',
+        projects: 'CareerNexus AI & 3D Interactive Explorer',
+        preference: 'High-growth engineering / AI product teams',
+        salary: '₹8 LPA – ₹16 LPA',
+        location: 'Bengaluru, Remote, or Hybrid',
+        report: null
+      },
+      resume: {
+        template: 'executive_photo',
+        showPhoto: true,
+        showResumeAgentLink: true,
+        accentColor: 'indigo',
+        targetRole: 'AI & Full-Stack Software Engineer',
+        headline: 'Building dependable AI-powered applications, multi-agent systems, and data workflows',
+        summary: 'BTech Computer Science & AI Systems candidate experienced in Python, SQL, JavaScript, and multi-agent AI workflows. Focused on building dependable applications with clear verification, clean architecture, and measurable user value.',
+        customHighlights: [
+          'Architected 8-agent CareerNexus orchestration with human-in-the-loop approval gates.',
+          'Built interactive data & analytics workflows with real-time state updates and validation.'
+        ],
+        activeVersionId: 'v1',
+        versions: [
+          {
+            id: 'v1',
+            label: 'v1 — AI & Full-Stack Core',
+            template: 'executive_photo',
+            showPhoto: true,
+            accentColor: 'indigo',
+            targetRole: 'AI & Full-Stack Software Engineer',
+            summary: 'BTech Computer Science & AI Systems candidate experienced in Python, SQL, JavaScript, and multi-agent AI workflows. Focused on building dependable applications with clear verification, clean architecture, and measurable user value.',
+            highlights: [
+              'Architected 8-agent CareerNexus orchestration with human-in-the-loop approval gates.',
+              'Built interactive data & analytics workflows with real-time state updates and validation.'
+            ],
+            date: '2026-12-04'
+          }
+        ]
+      },
+      aiRobot: {
+        selectedAgent: 'all',
+        input: '',
+        thinking: false,
+        pendingApprovals: [],
+        messages: [
+          {
+            sender: 'agent',
+            agents: ['career_guidance', 'resume_matching', 'app_tracking'],
+            engine: 'CareerNexus Orchestrator',
+            text: 'Hello! I am your Personal AI Career Agent coordinating 8 specialized agents across your profile, skills, opportunities, applications, and mock interviews. External actions always require your approval first.'
+          }
+        ]
+      },
+      filters: {
+        search: '',
+        degree: 'ALL',
+        domain: 'ALL',
+        company: 'ALL',
+        mode: 'ALL',
+        experience: 'ALL'
+      },
+      applications: [
+        {
+          id: 'app-1',
+          company: 'Microsoft',
+          role: 'AI & Cloud Associate Engineer Intern',
+          type: 'Internship',
+          match: 80,
+          status: 'Under Review (Official Link Saved)',
+          channel: 'External Official Portal (User-Initiated)',
+          url: 'https://careers.microsoft.com/',
+          date: '2026-12-01'
+        },
+        {
+          id: 'app-2',
+          company: 'Deloitte',
+          role: 'Business & Data Analytics Analyst',
+          type: 'Full-Time Job',
+          match: 75,
+          status: 'Shortlisted for Screening',
+          channel: 'External Official Portal (User-Initiated)',
+          url: 'https://www2.deloitte.com/ui/en/careers.html',
+          date: '2026-12-02'
+        }
+      ],
+      sixMonth: {
+        domain: 'Agentic AI',
+        applicant: 'Arjun Mehta',
+        eligibleConfirmed: true,
+        enrolledMonth: 4,
+        completedWeeks: 14,
+        offerId: 'CNX-OFFER-2026-7410',
+        submissions: [
+          { id: 'sub-1', title: 'Month 3 Mini Project — Multi-Agent Task Router', date: '2026-11-20', status: 'Evaluated (94/100)' }
+        ],
+        draftTitle: '',
+        draftNotes: ''
+      },
+      interview: {
+        category: 'Technical',
+        mode: 'Text',
+        qIndex: 0,
+        answer: '',
+        listening: false,
+        latest: null,
+        history: [
+          {
+            category: 'Resume-Based',
+            comm: 86,
+            tech: 88,
+            confidence: 84,
+            overall: 86,
+            strengths: ['Clear architecture framing', 'Connected project to real user need'],
+            weaknesses: ['Include quantitative latency/accuracy metrics earlier'],
+            tip: 'Lead with Context -> Decision -> Measurable Outcome.'
+          }
+        ]
+      },
+      skills: [
+        { id: 'sk-1', name: 'Agentic AI & Tool Orchestration', domain: 'Agentic AI', progress: 76, nextStep: 'Add fallback & evaluation test suite' },
+        { id: 'sk-2', name: 'SQL & Relational Schema Design', domain: 'Data & Backend', progress: 82, nextStep: 'Practice query execution plan tuning' },
+        { id: 'sk-3', name: 'Cloud & Container Deployment', domain: 'Cloud Computing', progress: 60, nextStep: 'Containerize API + health checks' }
+      ],
+      certificates: [
+        {
+          id: 'CNX-CERT-2026-9012',
+          title: 'Foundations of AI & Data Workflows',
+          recipient: 'Arjun Mehta',
+          basis: 'Completed coursework & practical evaluation',
+          issued: '2026-10-15',
+          lor: 'Eligible upon Month 6 Capstone Evaluation (ID: CNX-LOR-2026-410)'
+        }
+      ],
+      verifyLookupId: 'CNX-CERT-2026-9012',
+      verifyLookupResult: null,
+      settings: {
+        inAppAlerts: true,
+        emailAlerts: true,
+        sessionTimeoutMins: 60
+      },
+      help: {
+        subject: '',
+        message: '',
+        tickets: [
+          { id: 'TKT-108', subject: 'Six-Month Internship Mentor Check-In Schedule', status: 'Resolved' }
+        ]
+      },
+      recruiter: {
+        skillFilter: '',
+        degreeFilter: 'ALL',
+        note: ''
+      },
+      notifications: [
+        { id: 'n1', title: '8 Specialized AI Agents Ready', detail: 'Profile & projects indexed for career assistance.', read: false },
+        { id: 'n2', title: 'Six-Month Platform Internship Active', detail: 'Month 4 — Advanced Assignments & Implementation.', read: false }
+      ],
+      toast: null
+    };
+
+    let chartInstances = {};
+
+    // ========================================================================
+    // 2. UTILITIES: TOASTS, GEMINI CALL WITH BACKOFF, SPEECH & CHARTS
+    // ========================================================================
+    function showToast(message, type = 'success') {
+      state.toast = { message, type };
+      render();
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 3500);
+    }
+
+    function pushNotif(title, detail) {
+      state.notifications.unshift({
+        id: 'n-' + Date.now(),
+        title,
+        detail,
+        read: false
+      });
+    }
+
+    function computeCompletionPct() {
+      let pct = 0;
+      if (state.profile.fullName && state.profile.email) pct += 15;
+      if (state.profile.education.degree && state.profile.education.college) pct += 20;
+      if (state.profile.technicalSkills.length >= 3) pct += 20;
+      if (state.profile.softSkills.length >= 2) pct += 10;
+      if (state.profile.projects.length >= 1) pct += 15;
+      if (state.profile.certifications.length >= 1) pct += 10;
+      if (state.profile.careerGoal) pct += 10;
+      return Math.min(100, pct);
+    }
+
+    function computeAtsScore() {
+      const base = 62;
+      const skillPts = Math.min(16, state.profile.technicalSkills.length * 2);
+      const projPts = Math.min(12, state.profile.projects.length * 6);
+      const sumPts = state.resume.summary.length > 80 ? 5 : 2;
+      const bulletPts = Math.min(5, (state.resume.customHighlights || []).length * 2.5);
+      const templateBonus = state.resume.template === 'ats_clean' ? 3 : 1;
+      return Math.min(99, Math.round(base + skillPts + projPts + sumPts + bulletPts + templateBonus));
+    }
+
+    function computeResumeScore() {
+      const ats = computeAtsScore();
+      const completeness = Math.round(computeCompletionPct() * 0.25);
+      return Math.min(99, Math.round(ats * 0.75 + completeness));
+    }
+
+    function handlePhotoUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (PNG, JPG, WebP).', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          state.profile.photoUrl = reader.result;
+          state.resume.showPhoto = true;
+          syncActiveResumeVersion();
+          pushNotif('Profile & Resume Photo Updated', 'Your uploaded photo is now displayed on your resume preview and profile.');
+          showToast('Uploaded photo applied to resume & profile.');
+          render();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectPortraitPreset(url, label) {
+      state.profile.photoUrl = url;
+      state.resume.showPhoto = true;
+      syncActiveResumeVersion();
+      showToast('Selected ' + label + ' for profile & resume.');
+      render();
+    }
+
+    function syncActiveResumeVersion() {
+      const idx = state.resume.versions.findIndex((v) => v.id === state.resume.activeVersionId);
+      if (idx >= 0) {
+        state.resume.versions[idx] = {
+          ...state.resume.versions[idx],
+          template: state.resume.template,
+          showPhoto: state.resume.showPhoto,
+          showResumeAgentLink: state.resume.showResumeAgentLink,
+          accentColor: state.resume.accentColor,
+          targetRole: state.resume.targetRole,
+          summary: state.resume.summary,
+          highlights: [...state.resume.customHighlights]
+        };
+      }
+    }
+
+    function saveResumeVersion(asNew = false) {
+      const roleEl = document.getElementById('resRole');
+      const headEl = document.getElementById('resHeadline');
+      const sumEl = document.getElementById('resSum');
+      const bulletsEl = document.getElementById('resBullets');
+
+      if (roleEl) state.resume.targetRole = roleEl.value.trim() || state.resume.targetRole;
+      if (headEl) state.resume.headline = headEl.value.trim() || state.resume.headline;
+      if (sumEl) state.resume.summary = sumEl.value.trim() || state.resume.summary;
+      if (bulletsEl) {
+        const lines = bulletsEl.value
+          .split('\n')
+          .map((l) => l.replace(/^[•\-*]\s*/, '').trim())
+          .filter(Boolean);
+        if (lines.length) state.resume.customHighlights = lines;
+      }
+
+      if (asNew) {
+        const newId = 'v' + (state.resume.versions.length + 1) + '-' + Date.now().toString().slice(-4);
+        const tplName = RESUME_TEMPLATES.find((t) => t.id === state.resume.template)?.name || state.resume.template;
+        state.resume.activeVersionId = newId;
+        state.resume.versions.unshift({
+          id: newId,
+          label: `v${state.resume.versions.length + 1} — ${state.resume.targetRole} (${tplName})`,
+          template: state.resume.template,
+          showPhoto: state.resume.showPhoto,
+          accentColor: state.resume.accentColor,
+          targetRole: state.resume.targetRole,
+          summary: state.resume.summary,
+          highlights: [...state.resume.customHighlights],
+          date: new Date().toISOString().slice(0, 10)
+        });
+        showToast(`Created new resume version (${state.resume.targetRole}) & updated scores.`);
+      } else {
+        syncActiveResumeVersion();
+        showToast('Saved changes to active resume version & updated ATS score.');
+      }
+      render();
+    }
+
+    function loadResumeVersion(verId) {
+      const found = state.resume.versions.find((v) => v.id === verId);
+      if (!found) return;
+      state.resume.activeVersionId = found.id;
+      state.resume.template = found.template || 'executive_photo';
+      state.resume.showPhoto = found.showPhoto !== false;
+      state.resume.accentColor = found.accentColor || 'indigo';
+      state.resume.targetRole = found.targetRole || state.resume.targetRole;
+      state.resume.summary = found.summary || state.resume.summary;
+      state.resume.customHighlights = Array.isArray(found.highlights) ? [...found.highlights] : state.resume.customHighlights;
+      showToast(`Loaded ${found.label}`);
+      render();
+    }
+
+    function printResumePdf() {
+      const previewEl = document.getElementById('resumeDocumentCanvas');
+      if (!previewEl) {
+        showToast('Resume preview not ready.', 'error');
+        return;
+      }
+      const win = window.open('', '_blank', 'width=900,height=700');
+      if (!win) {
+        showToast('Pop-up blocked — using text download fallback.', 'info');
+        exportResume('txt');
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>${state.profile.fullName} — Resume</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <style>
+            @media print {
+              .no-print { display: none !important; }
+              body { padding: 0; background: #fff; }
+            }
+          </style>
+        </head>
+        <body class="p-6 bg-slate-100 text-slate-900">
+          <div class="no-print mb-4 flex justify-end">
+            <button onclick="window.print()" style="padding:8px 16px;border-radius:10px;background:#4f46e5;color:#fff;font-weight:600;border:none;cursor:pointer;">Save as PDF / Print</button>
+          </div>
+          <div class="max-w-4xl mx-auto bg-white rounded-2xl shadow p-6">${previewEl.innerHTML}</div>
+        </body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        try { win.print(); } catch (_) {}
+      }, 350);
+    }
+
+    function renderResumePreviewBody() {
+      const p = state.profile;
+      const r = state.resume;
+      const tpl = r.template;
+      const initials = (p.fullName || 'CN')
+        .split(' ')
+        .map((w) => w[0] || '')
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+      const fallbackAvatar = `https://placehold.co/160x160/4f46e5/ffffff?text=${encodeURIComponent(initials)}`;
+      const photoHtml = r.showPhoto
+        ? `<img src="${p.photoUrl}" onerror="this.onerror=null; this.src='${fallbackAvatar}';" alt="${p.fullName}" class="w-20 h-20 rounded-2xl object-cover border-2 border-white/80 shadow-sm shrink-0 bg-slate-800" style="filter: contrast(1.02) saturate(1.03);" />`
+        : '';
+
+      const agentLinkBanner = r.showResumeAgentLink && p.resumeAgentUrl
+        ? `<div class="rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+             <span class="font-bold text-indigo-900">Resume AI Detail Agent (For HR / Recruiters):</span>
+             <a href="${p.resumeAgentUrl}" target="_blank" rel="noreferrer" class="font-mono font-semibold text-indigo-700 underline break-all">${p.resumeAgentUrl}</a>
+           </div>`
+        : '';
+
+      const skillsList = p.technicalSkills.map((s) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 text-[11px] font-medium">${s}</span>`).join('');
+      const highlightsHtml = (r.customHighlights || []).map((b) => `<li class="text-xs text-slate-700 leading-relaxed">• ${b}</li>`).join('');
+      const projectsHtml = p.projects.map((prj) => `
+        <div class="space-y-0.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">${prj.title}</span>
+            <span class="text-[11px] font-medium text-indigo-700">${prj.stack}</span>
+          </div>
+          <p class="text-xs text-slate-600">${prj.summary}</p>
+        </div>
+      `).join('');
+      const eduHtml = `
+        <div class="text-xs space-y-0.5">
+          <p class="font-bold text-slate-900">${p.education.degree} — ${p.education.specialization}</p>
+          <p class="text-slate-600">${p.education.college} • ${p.education.university} • Class of ${p.education.gradYear}</p>
+          <p class="text-slate-700 font-semibold">Score / CGPA: ${p.education.score}</p>
+        </div>
+      `;
+
+      if (tpl === 'ats_clean') {
+        return `
+          <div class="bg-white text-slate-900 rounded-2xl p-6 border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-4 border-b-2 border-slate-900 pb-3">
+              <div>
+                <h3 class="text-2xl font-extrabold tracking-tight text-slate-900">${p.fullName}</h3>
+                <p class="text-xs font-semibold text-slate-700 mt-0.5">${r.targetRole} • ${r.headline}</p>
+                <p class="text-[11px] text-slate-600 mt-1">${p.email} | ${p.phone} | ${p.location}</p>
+              </div>
+              ${photoHtml}
+            </div>
+            ${agentLinkBanner}
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Professional Summary</h4>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${r.summary}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Key Highlights</h4>
+              <ul class="space-y-1">${highlightsHtml}</ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1.5">Technical & Domain Skills</h4>
+              <div class="flex flex-wrap gap-1.5">${skillsList}</div>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Projects</h4>
+              <div class="space-y-2">${projectsHtml}</div>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Education</h4>
+              ${eduHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      if (tpl === 'creative_accent') {
+        return `
+          <div class="bg-white text-slate-900 rounded-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 text-white p-5 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider font-bold bg-white/20 px-2.5 py-0.5 rounded-full">${r.targetRole}</span>
+                <h3 class="text-2xl font-extrabold mt-1.5">${p.fullName}</h3>
+                <p class="text-xs text-indigo-100 mt-0.5">${r.headline}</p>
+                <p class="text-[11px] text-indigo-100/90 mt-1">${p.email} • ${p.location}</p>
+              </div>
+              ${photoHtml}
+            </div>
+            <div class="p-6 space-y-4">
+              ${agentLinkBanner}
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-100">${r.summary}</p>
+              <div>
+                <h4 class="text-xs font-bold uppercase text-indigo-700 mb-1.5">Featured Highlights</h4>
+                <ul class="space-y-1">${highlightsHtml}</ul>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                <div class="space-y-2">
+                  <h4 class="text-xs font-bold uppercase text-indigo-700">Projects</h4>
+                  ${projectsHtml}
+                </div>
+                <div class="space-y-3">
+                  <div>
+                    <h4 class="text-xs font-bold uppercase text-indigo-700 mb-1">Skills</h4>
+                    <div class="flex flex-wrap gap-1.5">${skillsList}</div>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-bold uppercase text-indigo-700 mb-1">Education</h4>
+                    ${eduHtml}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tpl === 'academic_fresher') {
+        return `
+          <div class="bg-white text-slate-900 rounded-2xl p-6 border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between gap-4 pb-3 border-b border-slate-200">
+              <div>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Academic & Fresher Profile</span>
+                <h3 class="text-xl font-extrabold text-slate-900 mt-1">${p.fullName}</h3>
+                <p class="text-xs text-slate-600">${p.email} • ${p.phone} • ${p.location}</p>
+              </div>
+              ${photoHtml}
+            </div>
+            ${agentLinkBanner}
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <h4 class="text-xs font-bold uppercase text-slate-800 mb-1">Education & Academic Standing</h4>
+              ${eduHtml}
+            </div>
+            <div>
+              <h4 class="text-xs font-bold uppercase text-slate-800 mb-1">Objective & Summary</h4>
+              <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${r.summary}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-bold uppercase text-slate-800 mb-1.5">Academic & Practical Highlights</h4>
+              <ul class="space-y-1">${highlightsHtml}</ul>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <h4 class="text-xs font-bold uppercase text-slate-800 mb-1.5">Projects</h4>
+                <div class="space-y-2">${projectsHtml}</div>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold uppercase text-slate-800 mb-1.5">Core Skills</h4>
+                <div class="flex flex-wrap gap-1.5">${skillsList}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white text-slate-900 rounded-2xl overflow-hidden border border-slate-200 grid grid-cols-1 md:grid-cols-12">
+          <div class="md:col-span-4 bg-slate-900 text-white p-5 space-y-4">
+            <div class="flex flex-col items-center text-center space-y-2">
+              ${photoHtml}
+              <h3 class="text-lg font-bold">${p.fullName}</h3>
+              <p class="text-[11px] text-indigo-300 font-semibold">${r.targetRole}</p>
+            </div>
+            <div class="text-[11px] space-y-1 border-t border-slate-800 pt-3 text-slate-300">
+              <p class="font-bold uppercase text-[10px] text-slate-400">Contact</p>
+              <p class="break-all">${p.email}</p>
+              <p>${p.phone}</p>
+              <p>${p.location}</p>
+            </div>
+            <div class="space-y-1.5 border-t border-slate-800 pt-3">
+              <p class="font-bold uppercase text-[10px] text-slate-400">Skills</p>
+              <div class="flex flex-wrap gap-1">${skillsList}</div>
+            </div>
+          </div>
+          <div class="md:col-span-8 p-6 space-y-4">
+            <div>
+              <p class="text-[11px] font-semibold text-indigo-600">${r.headline}</p>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mt-2 mb-1">Profile Summary</h4>
+              <p class="text-xs text-slate-700 leading-relaxed">${r.summary}</p>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Key Highlights</h4>
+              <ul class="space-y-1">${highlightsHtml}</ul>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1.5">Projects</h4>
+              <div class="space-y-2">${projectsHtml}</div>
+            </div>
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-1">Education</h4>
+              ${eduHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportResume(fmt) {
+      const txt = [
+        `CAREERNEXUS AI RESUME (${fmt.toUpperCase()} • Template: ${state.resume.template})`,
+        `Name: ${state.profile.fullName} | Email: ${state.profile.email} | Location: ${state.profile.location}`,
+        `Education: ${state.profile.education.degree} — ${state.profile.education.specialization} (${state.profile.education.gradYear}) • ${state.profile.education.score}`,
+        `Target Role: ${state.resume.targetRole}`,
+        `Resume AI Detail Agent Link (For HR): ${state.profile.resumeAgentUrl || 'Not set'}`,
+        `Headline: ${state.resume.headline}`,
+        `\nSUMMARY\n${state.resume.summary}`,
+        `\nKEY HIGHLIGHTS\n` + (state.resume.customHighlights || []).map((h) => `- ${h}`).join('\n'),
+        `\nSKILLS\n${state.profile.technicalSkills.join(', ')}`,
+        `\nPROJECTS\n` + state.profile.projects.map((p) => `- ${p.title} (${p.stack}): ${p.summary}`).join('\n')
+      ].join('\n');
+      const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.profile.fullName.toLowerCase().replace(/\s+/g, '_')}_${state.resume.template}_resume.${fmt === 'docx' ? 'doc' : 'txt'}`;
+      a.click();
+      showToast(`Downloaded resume (${fmt.toUpperCase()}) with ${state.resume.template} layout.`);
+    }
+
+    function scoreOpportunity(opp) {
+      const userSkills = state.profile.technicalSkills.map((s) => s.toLowerCase());
+      const matched = opp.skills.filter((req) =>
+        userSkills.some((u) => u.includes(req.toLowerCase()) || req.toLowerCase().includes(u))
+      );
+      const missing = opp.skills.filter(
+        (req) => !userSkills.some((u) => u.includes(req.toLowerCase()) || req.toLowerCase().includes(u))
+      );
+      const pct = Math.min(96, Math.max(45, Math.round((matched.length / Math.max(1, opp.skills.length)) * 100)));
+      return { pct, missing };
+    }
+
+    async function askGeminiOrFallback(prompt, systemInstruction, fallbackBuilder) {
+      const apiKey = '';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {})
+      };
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (!resp.ok) {
+            if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * Math.pow(2, attempt)));
+            continue;
+          }
+          const json = await resp.json();
+          const out = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return { text: out.trim(), engine: 'Gemini 3 Flash Preview' };
+        } catch (_) {
+          if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * Math.pow(2, attempt)));
+        }
+      }
+      return { text: fallbackBuilder(), engine: 'Local CareerNexus Reasoning Engine' };
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.0;
+        window.speechSynthesis.speak(utter);
+        showToast('Playing question via browser speech synthesis.');
+      } else {
+        showToast('Speech synthesis not supported in this browser.', 'error');
+      }
+    }
+
+    function captureVoiceAnswer() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        state.interview.answer =
+          'I design modular services with clear validation, structured error handling, and measurable impact across every milestone.';
+        showToast('Browser SpeechRecognition unavailable—inserted editable sample spoken answer.');
+        render();
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      state.interview.listening = true;
+      render();
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        state.interview.answer = (state.interview.answer + ' ' + transcript).trim();
+        state.interview.listening = false;
+        render();
+      };
+      rec.onerror = () => {
+        state.interview.listening = false;
+        showToast('Voice capture ended or permission was declined.', 'error');
+        render();
+      };
+      rec.onend = () => {
+        state.interview.listening = false;
+        render();
+      };
+      rec.start();
+    }
+
+    function mountCharts() {
+      Object.values(chartInstances).forEach((ch) => {
+        try { ch.destroy(); } catch (_) {}
+      });
+      chartInstances = {};
+
+      if (typeof Chart === 'undefined') return;
+      const isDark = state.darkMode;
+      const gridColor = isDark ? 'rgba(148,163,184,0.16)' : 'rgba(15,23,42,0.08)';
+      const tickColor = isDark ? '#cbd5e1' : '#475569';
+
+      const avgInterview = state.interview.history.length
+        ? Math.round(state.interview.history.reduce((s, x) => s + x.overall, 0) / state.interview.history.length)
+        : 80;
+
+      const userCanvas = document.getElementById('userReadinessChart');
+      if (userCanvas) {
+        chartInstances.userReadiness = new Chart(userCanvas, {
+          type: 'bar',
+          data: {
+            labels: ['Profile %', 'ATS Score', 'Mock Avg', 'Internship %'],
+            datasets: [{
+              label: 'Current Readiness',
+              data: [
+                computeCompletionPct(),
+                computeAtsScore(),
+                avgInterview,
+                Math.round((state.sixMonth.completedWeeks / 24) * 100)
+              ],
+              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#8b5cf6'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      const funnelCanvas = document.getElementById('analyticsFunnelChart');
+      if (funnelCanvas) {
+        chartInstances.funnel = new Chart(funnelCanvas, {
+          type: 'line',
+          data: {
+            labels: ['Discovered', 'Matched (75%+)', 'Drafted', 'Tracked / Applied'],
+            datasets: [{
+              label: 'Opportunity Pipeline',
+              data: [SAMPLE_OPPORTUNITIES.length, 5, 2 + state.aiRobot.pendingApprovals.length, state.applications.length],
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79,70,229,0.15)',
+              fill: true,
+              tension: 0.35
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor } }
+            }
+          }
+        });
+      }
+
+      const adminGrowthCanvas = document.getElementById('adminGrowthChart');
+      if (adminGrowthCanvas) {
+        chartInstances.adminGrowth = new Chart(adminGrowthCanvas, {
+          type: 'line',
+          data: {
+            labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            datasets: [
+              {
+                label: 'Registrations (Sample)',
+                data: [180, 340, 560, 820, 1110, 1420],
+                borderColor: '#4f46e5',
+                tension: 0.35
+              },
+              {
+                label: 'Monthly Applications (Sample)',
+                data: [120, 260, 440, 690, 960, 1360],
+                borderColor: '#10b981',
+                tension: 0.35
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+              x: { grid: { display: false }, ticks: { color: tickColor } }
+            }
+          }
+        });
+      }
+
+      const adminDomainCanvas = document.getElementById('adminDomainChart');
+      if (adminDomainCanvas) {
+        chartInstances.adminDomain = new Chart(adminDomainCanvas, {
+          type: 'doughnut',
+          data: {
+            labels: ['AI & Agentic AI', 'Full Stack & Python', 'Data & Analytics', 'Cloud & Security', 'Finance & Mgmt'],
+            datasets: [{
+              data: [34, 26, 18, 12, 10],
+              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#8b5cf6']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor } } }
+          }
+        });
+      }
+    }
+
+    // ========================================================================
+    // 3. ACTION HANDLERS
+    // ========================================================================
+    async function runCareerDiscovery() {
+      const d = state.discovery;
+      const fallback = JSON.stringify({
+        fields: [`${d.degree} -> ${d.interests.split(',')[0] || 'Applied Tech & Analytics'}`, 'Product & Strategy Operations'],
+        roles: ['Associate AI / Software Engineer', 'Data & Business Analyst', 'Junior Product / Systems Specialist'],
+        skills: ['Python / SQL', 'Domain Analytics', 'System & Workflow Design'],
+        roadmap: [
+          'Month 1: Strengthen core fundamentals & complete structured practice exercises.',
+          'Month 2: Ship 2 demonstrable projects tied to target domain outcomes.',
+          'Month 3: Run mock interviews, refine ATS resume & apply with approval.'
+        ],
+        certifications: ['CareerNexus Verified Domain Track', 'Cloud & Data Foundations'],
+        internships: ['Six-Month Platform Internship (CareerNexus)', 'Verified Fresher / Student Internships'],
+        growth: 'Strong career mobility across product, analytics, and enterprise roles.'
+      });
+
+      const res = await askGeminiOrFallback(
+        `Create a career report for: ${JSON.stringify(d)}`,
+        'You are a career strategist supporting all degrees and professional domains.',
+        () => fallback
+      );
+
+      let parsed;
+      try {
+        parsed = JSON.parse(res.text.replace(/```json|```/g, '').trim());
+      } catch (_) {
+        parsed = JSON.parse(fallback);
+      }
+      state.discovery.report = { ...parsed, engine: res.engine };
+      showToast(`Generated career report via ${res.engine}.`);
+      render();
+    }
+
+    async function runAgentOrchestrator(customQuery) {
+      const text = (typeof customQuery === 'string' ? customQuery : state.aiRobot.input).trim();
+      if (!text || state.aiRobot.thinking) return;
+
+      state.aiRobot.messages.push({ sender: 'user', text });
+      if (typeof customQuery !== 'string') state.aiRobot.input = '';
+      state.aiRobot.thinking = true;
+      render();
+
+      const scored = SAMPLE_OPPORTUNITIES.map((o) => ({ ...o, ...scoreOpportunity(o) })).sort((a, b) => b.pct - a.pct);
+      const top = scored[0];
+      const agentsUsed =
+        state.aiRobot.selectedAgent === 'all'
+          ? ['career_guidance', 'resume_matching', 'job_search', 'internship_search', 'skill_dev', 'app_tracking']
+          : [state.aiRobot.selectedAgent];
+
+      if (text.toLowerCase().includes('apply') || text.toLowerCase().includes('draft') || text.toLowerCase().includes('match')) {
+        state.aiRobot.pendingApprovals.unshift({
+          id: 'appr-' + Date.now(),
+          company: top.company,
+          role: top.title,
+          match: top.pct,
+          missing: top.missing,
+          url: top.url,
+          coverLetter: `Dear ${top.company} Talent Team,\n\nI am ${state.profile.fullName} (${state.profile.education.degree} — ${state.profile.education.specialization}). My experience with ${state.profile.technicalSkills.slice(0, 4).join(', ')} aligns with ${top.title}.\n\nSincerely,\n${state.profile.fullName}`
+        });
+      }
+
+      const fallbackReply =
+        `Orchestrated ${agentsUsed.length} agent(s) for ${state.profile.fullName} (${state.profile.education.degree}):\n` +
+        `• Top match: ${top.company} — ${top.title} (${top.pct}% skill match).\n` +
+        `• Missing skills to focus on: ${top.missing.length ? top.missing.join(', ') : 'None flagged'}.\n` +
+        `• External actions are never submitted automatically—approve any prepared draft card above to log and open the official portal.`;
+
+      const ai = await askGeminiOrFallback(
+        `Student: ${state.profile.fullName}, Degree: ${state.profile.education.degree}, Skills: ${state.profile.technicalSkills.join(', ')}. Top Opp: ${top.company} (${top.title}, ${top.pct}%). Prompt: ${text}`,
+        'You are the Central Agentic AI Career Orchestrator. Never claim external submission occurred without human approval.',
+        () => fallbackReply
+      );
+
+      state.aiRobot.thinking = false;
+      state.aiRobot.messages.push({
+        sender: 'agent',
+        agents: agentsUsed,
+        engine: ai.engine,
+        text: ai.text
+      });
+      render();
+    }
+
+    function approveDraftCard(idx) {
+      const card = state.aiRobot.pendingApprovals[idx];
+      if (!card) return;
+      state.applications.unshift({
+        id: 'app-' + Date.now(),
+        company: card.company,
+        role: card.role,
+        type: 'External Opportunity',
+        match: card.match,
+        status: 'Approved — Visit Official Portal',
+        channel: 'Human-Approved External Link',
+        url: card.url,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      state.aiRobot.pendingApprovals.splice(idx, 1);
+      pushNotif('Application Approved & Tracked', `${card.company} (${card.role}) added to My Applications.`);
+      showToast(`Approved draft for ${card.company}. Added to My Applications.`);
+      render();
+    }
+
+    function quickTrackOpp(opp) {
+      if (state.applications.some((a) => a.role === opp.title && a.company === opp.company)) {
+        showToast(`${opp.company} (${opp.title}) is already in My Applications.`, 'info');
+        return;
+      }
+      const { pct } = scoreOpportunity(opp);
+      state.applications.unshift({
+        id: 'app-' + Date.now(),
+        company: opp.company,
+        role: opp.title,
+        type: opp.type,
+        match: pct,
+        status: 'Tracked — Official Portal',
+        channel: 'User-Initiated External Link',
+        url: opp.url,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      showToast(`Tracked ${opp.company} — ${opp.title} in My Applications.`);
+      render();
+    }
+
+    function evaluateInterviewAnswer() {
+      const ans = state.interview.answer.trim();
+      if (ans.length < 12) {
+        showToast('Please enter at least a brief response (12+ characters) to evaluate.', 'error');
+        return;
+      }
+      const catBank = INTERVIEW_BANK[state.interview.category] || INTERVIEW_BANK.Technical;
+      const qText = catBank[state.interview.qIndex % catBank.length];
+      const lenBonus = Math.min(18, Math.floor(ans.length / 22));
+      const comm = Math.min(96, 68 + lenBonus);
+      const tech = Math.min(96, 70 + Math.floor(lenBonus * 0.9));
+      const conf = Math.min(95, 67 + Math.floor(lenBonus * 0.8));
+      const overall = Math.round((comm + tech + conf) / 3);
+
+      const result = {
+        category: state.interview.category,
+        question: qText,
+        comm,
+        tech,
+        confidence: conf,
+        overall,
+        strengths: ['Structured response addressing the prompt', 'Clear alignment with role context'],
+        weaknesses: ['Add concrete metrics or edge-case trade-offs to strengthen depth'],
+        tip: 'Use Situation -> Action -> Trade-off -> Outcome.'
+      };
+      state.interview.latest = result;
+      state.interview.history.unshift(result);
+      state.interview.answer = '';
+      state.interview.qIndex += 1;
+      showToast(`Mock interview evaluated — Overall Score: ${overall}/100`);
+      render();
+    }
+
+    function issueCertificateFromInternship() {
+      if (state.sixMonth.submissions.length < 1) {
+        showToast('Submit at least one deliverable before generating an evaluated certificate.', 'error');
+        return;
+      }
+      const newId = 'CNX-CERT-2026-' + Math.floor(1000 + Math.random() * 9000);
+      state.certificates.unshift({
+        id: newId,
+        title: `${state.sixMonth.domain} — Six-Month Platform Internship Track`,
+        recipient: state.profile.fullName,
+        basis: `Verified mentor evaluation (${state.sixMonth.submissions.length} submission(s))`,
+        issued: new Date().toISOString().slice(0, 10),
+        lor: `Eligible upon Month 6 Capstone Evaluation (ID: CNX-LOR-2026-${Math.floor(100 + Math.random() * 899)})`
+      });
+      state.verifyLookupId = newId;
+      pushNotif('Certificate Issued', `Verified certificate ${newId} added to your ledger.`);
+      showToast(`Issued verified certificate ${newId}!`);
+      render();
+    }
+
+    // ========================================================================
+    // 4. USER DASHBOARD SECTION RENDERER
+    // ========================================================================
+    function renderUserSection() {
+      const nav = state.nav;
+      const avgMock = state.interview.history.length
+        ? Math.round(state.interview.history.reduce((acc, x) => acc + x.overall, 0) / state.interview.history.length)
+        : 0;
+
+      if (nav === 'dashboard') {
+        return `
+          <div class="space-y-6">
+            <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-600 p-6 text-white shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <h1 class="text-2xl sm:text-3xl font-bold">Welcome, ${state.profile.fullName}</h1>
+                <p class="text-sm text-indigo-100 mt-1 max-w-2xl">
+                  ${state.profile.education.degree} (${state.profile.education.specialization}) • Personal AI Career Agent active with 8 specialized agents & human-in-the-loop approval.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button onclick="state.nav='ai_robot'; render();" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-xs sm:text-sm hover:bg-indigo-50 cursor-pointer">
+                  Open Personal AI Robot
+                </button>
+                <button onclick="state.nav='discover'; render();" class="px-4 py-2.5 rounded-xl bg-indigo-950/40 border border-white/25 text-white font-semibold text-xs sm:text-sm hover:bg-indigo-950/60 cursor-pointer">
+                  Discover My Field
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Profile Completion</p>
+                <p class="text-2xl font-bold mt-1">${computeCompletionPct()}%</p>
+                <p class="text-xs text-slate-500 mt-1">All sections synced</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">ATS & Resume Score</p>
+                <p class="text-2xl font-bold mt-1">${computeAtsScore()}/100</p>
+                <p class="text-xs text-slate-500 mt-1">Resume: ${computeResumeScore()}/100 • ${state.resume.template}</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tracked Applications</p>
+                <p class="text-2xl font-bold mt-1">${state.applications.length}</p>
+                <p class="text-xs text-slate-500 mt-1">${state.aiRobot.pendingApprovals.length} draft(s) awaiting approval</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Avg. Mock Interview</p>
+                <p class="text-2xl font-bold mt-1">${avgMock ? avgMock + '%' : '—'}</p>
+                <p class="text-xs text-slate-500 mt-1">${state.interview.history.length} session(s) evaluated</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <h2 class="text-sm font-bold mb-1">Career Readiness Overview</h2>
+                <p class="text-xs text-slate-500 mb-3">Interactive Chart.js readiness breakdown</p>
+                <div class="h-56"><canvas id="userReadinessChart"></canvas></div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+                <h2 class="text-sm font-bold mb-3">Quick Actions</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs font-semibold">
+                  <button onclick="state.nav='resume'; render();" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left cursor-pointer">Build & Export ATS Resume -></button>
+                  <button onclick="state.nav='jobs'; render();" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left cursor-pointer">Browse Job Openings -></button>
+                  <button onclick="state.nav='six_month'; render();" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left cursor-pointer">Six-Month Internship -></button>
+                  <button onclick="state.nav='mock_interview'; render();" class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 text-left cursor-pointer">Start AI Mock Interview -></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'discover') {
+        const rep = state.discovery.report;
+        return `
+          <div class="space-y-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <h2 class="text-xl font-bold">Discover Your Future Career</h2>
+              <p class="text-xs text-slate-500">Answer the questions below across any degree or domain to generate a personalized career report.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <label class="block font-semibold mb-1">Educational Background</label>
+                  <select id="discDeg" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                    ${ALL_DEGREES.map((d) => `<option value="${d}" ${state.discovery.degree === d ? 'selected' : ''}>${d}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Favourite Subjects</label>
+                  <input id="discSubj" value="${state.discovery.subjects}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Technical Skills</label>
+                  <input id="discTech" value="${state.discovery.techSkills}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Non-Technical Skills</label>
+                  <input id="discSoft" value="${state.discovery.softSkills}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Interests & Domains</label>
+                  <input id="discInt" value="${state.discovery.interests}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Previous Projects</label>
+                  <input id="discProj" value="${state.discovery.projects}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Desired Salary / Stipend</label>
+                  <input id="discSal" value="${state.discovery.salary}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block font-semibold mb-1">Preferred Location</label>
+                  <input id="discLoc" value="${state.discovery.location}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+              </div>
+              <button onclick="
+                state.discovery.degree = document.getElementById('discDeg').value;
+                state.discovery.subjects = document.getElementById('discSubj').value;
+                state.discovery.techSkills = document.getElementById('discTech').value;
+                state.discovery.softSkills = document.getElementById('discSoft').value;
+                state.discovery.interests = document.getElementById('discInt').value;
+                state.discovery.projects = document.getElementById('discProj').value;
+                state.discovery.salary = document.getElementById('discSal').value;
+                state.discovery.location = document.getElementById('discLoc').value;
+                runCareerDiscovery();
+              " class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+                Generate Personalized Career Report
+              </button>
+            </div>
+
+            ${rep ? `
+              <div class="rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900 p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-lg font-bold">Personalized Career Report</h3>
+                  <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold">${rep.engine}</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1.5">
+                    <p class="font-bold text-indigo-600 dark:text-indigo-400">Recommended Fields & Roles</p>
+                    <p class="font-semibold">Fields: ${(rep.fields || []).join(', ')}</p>
+                    <p>Roles: ${(rep.roles || []).join(', ')}</p>
+                    <p>Required Skills: ${(rep.skills || []).join(', ')}</p>
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1.5">
+                    <p class="font-bold text-emerald-600 dark:text-emerald-400">Learning Roadmap</p>
+                    ${(rep.roadmap || []).map((r) => `<p>• ${r}</p>`).join('')}
+                  </div>
+                  <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1.5">
+                    <p class="font-bold text-purple-600 dark:text-purple-400">Certifications, Internships & Outlook</p>
+                    <p>Certifications: ${(rep.certifications || []).join(', ')}</p>
+                    <p>Internships: ${(rep.internships || []).join(', ')}</p>
+                    <p class="pt-1 font-medium">${rep.growth || ''}</p>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (nav === 'profile') {
+        const shareUrl = `https://careernexus.app/profile/${state.profile.id}`;
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <img src="${state.profile.photoUrl}" onerror="this.src='https://placehold.co/96x96/4f46e5/ffffff?text=AM'" alt="Profile" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" style="filter: contrast(1.02) saturate(1.03);" />
+                <div>
+                  <h2 class="text-xl font-bold">Complete Student Profile</h2>
+                  <p class="text-xs text-slate-500">Shareable Profile Link: <span class="font-mono">${shareUrl}</span></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <label class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold cursor-pointer">
+                  Upload Photo
+                  <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this)" />
+                </label>
+                <select onchange="state.profile.privacy = this.value; showToast('Privacy set to ' + this.value); render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-semibold">
+                  <option value="public" ${state.profile.privacy === 'public' ? 'selected' : ''}>Public Profile</option>
+                  <option value="recruiter_only" ${state.profile.privacy === 'recruiter_only' ? 'selected' : ''}>Recruiter-Access-Only</option>
+                  <option value="private" ${state.profile.privacy === 'private' ? 'selected' : ''}>Private Profile</option>
+                </select>
+                <button onclick="showToast('Copied link: ${shareUrl}')" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-semibold cursor-pointer">Copy Link</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="text-slate-500 font-semibold">Studio Portraits:</span>
+              ${STUDIO_PORTRAITS.map((sp) => `<button onclick="selectPortraitPreset('${sp.url}', '${sp.label}')" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 hover:border-indigo-500 cursor-pointer">${sp.label}</button>`).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold mb-1">Full Name</label>
+                <input id="profName" value="${state.profile.fullName}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Email</label>
+                <input id="profEmail" value="${state.profile.email}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Location</label>
+                <input id="profLoc" value="${state.profile.location}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Degree</label>
+                <select id="profDeg" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                  ${ALL_DEGREES.map((d) => `<option value="${d}" ${state.profile.education.degree === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">Specialization</label>
+                <input id="profSpec" value="${state.profile.education.specialization}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              </div>
+              <div>
+                <label class="block font-semibold mb-1">CGPA / Percentage</label>
+                <input id="profScore" value="${state.profile.education.score}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <label class="block font-semibold">Technical Skills (comma-separated — updates resume, job match % & AI agent live)</label>
+              <input id="profSkillsInp" value="${state.profile.technicalSkills.join(', ')}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+            </div>
+
+            <button onclick="
+              state.profile.fullName = document.getElementById('profName').value.trim() || state.profile.fullName;
+              state.profile.email = document.getElementById('profEmail').value.trim() || state.profile.email;
+              state.profile.location = document.getElementById('profLoc').value.trim() || state.profile.location;
+              state.profile.education.degree = document.getElementById('profDeg').value;
+              state.profile.education.specialization = document.getElementById('profSpec').value.trim() || state.profile.education.specialization;
+              state.profile.education.score = document.getElementById('profScore').value.trim() || state.profile.education.score;
+              const sk = document.getElementById('profSkillsInp').value.split(',').map((s) => s.trim()).filter(Boolean);
+              if (sk.length) state.profile.technicalSkills = sk;
+              syncActiveResumeVersion();
+              showToast('Profile saved & synced across Resume Builder, Job Match %, and AI Agent.');
+              render();
+            " class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+              Save Profile Updates
+            </button>
+          </div>
+        `;
+      }
+
+      if (nav === 'resume') {
+        const activeTplObj = RESUME_TEMPLATES.find((t) => t.id === state.resume.template) || RESUME_TEMPLATES[0];
+        return `
+          <div class="space-y-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-bold">AI Resume Builder — Select Visual Template</h2>
+                  <p class="text-xs text-slate-500">Pick a layout card below to immediately switch the live resume design, photo framing, and ATS score.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                  Active: ${activeTplObj.name} • ATS ${computeAtsScore()}/100
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+                ${RESUME_TEMPLATES.map((t) => {
+                  const isSelected = state.resume.template === t.id;
+                  return `
+                    <button type="button" onclick="state.resume.template = '${t.id}'; syncActiveResumeVersion(); showToast('Switched template to ${t.name}'); render();" class="p-4 rounded-2xl border text-left transition cursor-pointer flex flex-col justify-between gap-2 ${isSelected ? 'border-indigo-600 bg-indigo-500/10 ring-2 ring-indigo-500/30' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">
+                      <div>
+                        <div class="flex items-center justify-between gap-1">
+                          <span class="font-bold text-sm">${t.name}</span>
+                          ${isSelected ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Selected</span>' : ''}
+                        </div>
+                        <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">${t.badge}</p>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-1">${t.desc}</p>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3.5 text-xs">
+                <h3 class="text-base font-bold">Customize Content & Portrait</h3>
+
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-semibold">Resume Photo</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold">
+                      <input type="checkbox" ${state.resume.showPhoto ? 'checked' : ''} onchange="state.resume.showPhoto = this.checked; syncActiveResumeVersion(); render();" />
+                      <span>Show Photo on Resume</span>
+                    </label>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer">
+                      Upload From Device
+                      <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(this)" />
+                    </label>
+                    ${STUDIO_PORTRAITS.map((sp, i) => `<button type="button" onclick="selectPortraitPreset('${sp.url}', '${sp.label}')" class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer">Preset ${i + 1}</button>`).join('')}
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">Target Role</label>
+                  <input id="resRole" value="${state.resume.targetRole}" oninput="state.resume.targetRole = this.value; syncActiveResumeVersion(); render();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">Tagline / Headline</label>
+                  <input id="resHeadline" value="${state.resume.headline}" oninput="state.resume.headline = this.value; syncActiveResumeVersion(); render();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">Professional Summary (Live Sync)</label>
+                  <textarea id="resSum" rows="3" oninput="state.resume.summary = this.value; syncActiveResumeVersion(); render();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">${state.resume.summary}</textarea>
+                </div>
+
+                <div>
+                  <label class="block font-semibold mb-1">Key Highlights / Bullets (one per line)</label>
+                  <textarea id="resBullets" rows="3" oninput="state.resume.customHighlights = this.value.split('\n').map(x=>x.replace(/^[•\-*]\s*/,'').trim()).filter(Boolean); syncActiveResumeVersion(); render();" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">${(state.resume.customHighlights || []).join('\n')}</textarea>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" onclick="saveResumeVersion(false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Save Current</button>
+                  <button type="button" onclick="saveResumeVersion(true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-semibold cursor-pointer">+ Save New Version</button>
+                  <button type="button" onclick="printResumePdf()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-semibold cursor-pointer">Print / Save PDF</button>
+                  <button type="button" onclick="exportResume('docx')" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">Download DOCX</button>
+                </div>
+
+                <div class="pt-2 space-y-1.5">
+                  <p class="font-semibold text-slate-500">Saved Versions (${state.resume.versions.length}) — Click to Switch</p>
+                  ${state.resume.versions.map((v) => `
+                    <button type="button" onclick="loadResumeVersion('${v.id}')" class="w-full px-3 py-2 rounded-xl border text-left flex justify-between items-center cursor-pointer ${state.resume.activeVersionId === v.id ? 'border-indigo-600 bg-indigo-500/10 font-bold' : 'border-slate-200 dark:border-slate-800'}">
+                      <span class="truncate">${v.label}</span>
+                      <span class="text-[11px] text-slate-500 shrink-0 ml-2">${v.date}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950/60 p-4 sm:p-6 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span class="font-bold">Live Resume Preview (${activeTplObj.name})</span>
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                    ATS ${computeAtsScore()}/100 • Resume ${computeResumeScore()}/100
+                  </span>
+                </div>
+                <div id="resumeDocumentCanvas">
+                  ${renderResumePreviewBody()}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'ai_robot') {
+        return `
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-bold">Meet Your Personal AI Career Agent</h2>
+                  <p class="text-xs text-slate-500">Multi-agent orchestration across 8 specialized agents with human approval for external actions.</p>
+                </div>
+                <button onclick="state.aiRobot.selectedAgent='all'; render();" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">All 8 Agents</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                ${AGENT_ROSTER.map((a) => `
+                  <button onclick="state.aiRobot.selectedAgent='${a.id}'; render();" class="p-3 rounded-xl border text-left cursor-pointer ${state.aiRobot.selectedAgent === a.id ? 'border-indigo-600 bg-indigo-500/10' : 'border-slate-200 dark:border-slate-800'}">
+                    <p class="font-bold text-indigo-600 dark:text-indigo-400">${a.name}</p>
+                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${a.desc}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            ${state.aiRobot.pendingApprovals.map((appr, idx) => `
+              <div class="rounded-2xl border-2 border-amber-500/40 bg-amber-50/50 dark:bg-amber-950/20 p-5 space-y-2.5 text-xs">
+                <p class="font-bold text-amber-800 dark:text-amber-300">Human Approval Required: ${appr.company} — ${appr.role} (${appr.match}% Match)</p>
+                <p>Missing Skills: ${appr.missing.length ? appr.missing.join(', ') : 'None'}</p>
+                <pre class="whitespace-pre-wrap rounded-xl bg-white dark:bg-slate-900 p-3 border border-amber-500/20 font-sans">${appr.coverLetter}</pre>
+                <div class="flex gap-2">
+                  <button onclick="approveDraftCard(${idx})" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold cursor-pointer">Approve & Track Application</button>
+                  <button onclick="state.aiRobot.pendingApprovals.splice(${idx},1); showToast('Discarded draft.'); render();" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">Discard</button>
+                </div>
+              </div>
+            `).join('')}
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="runAgentOrchestrator('Match my skills to jobs and prepare an application draft for approval')" class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-medium cursor-pointer">Match & draft application</button>
+                <button onclick="runAgentOrchestrator('What skills should I develop next for my target role?')" class="px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-medium cursor-pointer">Analyze skill gaps</button>
+              </div>
+              <div class="h-72 overflow-y-auto custom-scroll space-y-2.5 p-2">
+                ${state.aiRobot.messages.map((m) => `
+                  <div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-2xl rounded-2xl px-4 py-2.5 text-xs whitespace-pre-line ${m.sender === 'user' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${m.text}</div>
+                  </div>
+                `).join('')}
+                ${state.aiRobot.thinking ? `<p class="text-xs text-slate-500">Orchestrating agents...</p>` : ''}
+              </div>
+              <div class="flex gap-2">
+                <input id="agentChatInput" value="${state.aiRobot.input}" oninput="state.aiRobot.input = this.value" placeholder="Ask your Personal AI Career Agent..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs" />
+                <button onclick="runAgentOrchestrator()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Send</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'jobs' || nav === 'internships') {
+        const isInternTab = nav === 'internships';
+        const list = SAMPLE_OPPORTUNITIES.filter((o) => {
+          if (isInternTab && o.type !== 'Internship') return false;
+          if (!isInternTab && o.type !== 'Full-Time Job') return false;
+          if (state.filters.degree !== 'ALL' && !o.degrees.includes(state.filters.degree)) return false;
+          if (state.filters.domain !== 'ALL' && o.domain !== state.filters.domain) return false;
+          if (state.filters.mode !== 'ALL' && o.mode !== state.filters.mode) return false;
+          if (state.filters.search.trim()) {
+            const q = state.filters.search.toLowerCase();
+            if (!`${o.company} ${o.title} ${o.domain} ${o.location} ${o.skills.join(' ')}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+
+        return `
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-bold">${isInternTab ? 'Find Internships' : 'Find Jobs'}</h2>
+                  <p class="text-xs text-amber-700 dark:text-amber-300">Sample demonstration listings shown for preview — verify live openings and submit via official company portals.</p>
+                </div>
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">${list.length} Listing(s)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+                <input value="${state.filters.search}" oninput="state.filters.search = this.value; render();" placeholder="Search company, role, skill..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                <select onchange="state.filters.degree = this.value; render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                  <option value="ALL">All Degrees</option>
+                  ${ALL_DEGREES.map((d) => `<option value="${d}" ${state.filters.degree === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <select onchange="state.filters.domain = this.value; render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                  <option value="ALL">All Domains</option>
+                  ${ALL_DOMAINS.map((d) => `<option value="${d}" ${state.filters.domain === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <select onchange="state.filters.mode = this.value; render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                  <option value="ALL">All Modes</option>
+                  <option value="Remote" ${state.filters.mode === 'Remote' ? 'selected' : ''}>Remote</option>
+                  <option value="Hybrid" ${state.filters.mode === 'Hybrid' ? 'selected' : ''}>Hybrid</option>
+                  <option value="Onsite" ${state.filters.mode === 'Onsite' ? 'selected' : ''}>Onsite</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${list.map((o) => {
+                const sc = scoreOpportunity(o);
+                return `
+                  <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4">
+                    <div class="space-y-2">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                          <div class="w-9 h-9 rounded-xl ${o.accent} text-white font-bold text-xs flex items-center justify-center">${o.logo}</div>
+                          <div>
+                            <h3 class="text-sm font-bold">${o.title}</h3>
+                            <p class="text-xs text-slate-500">${o.company} • ${o.location} (${o.mode}) • ${o.pay}</p>
+                          </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-xs font-bold">${sc.pct}% Match</span>
+                      </div>
+                      <p class="text-xs text-slate-600 dark:text-slate-300">${o.desc}</p>
+                      <p class="text-[11px] text-slate-500">Missing skills: ${sc.missing.length ? sc.missing.join(', ') : 'None'} • Updated: ${o.updated}</p>
+                    </div>
+                    <div class="flex flex-wrap justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+                      <button onclick='quickTrackOpp(${JSON.stringify(o)})' class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Track Application</button>
+                      <a href="${o.url}" target="_blank" rel="noreferrer" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold">Official Portal ↗</a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'applications') {
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+            <h2 class="text-xl font-bold">My Applications (${state.applications.length})</h2>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              ${state.applications.map((a) => `
+                <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="font-bold text-sm">${a.company} — ${a.role}</p>
+                    <p class="text-slate-500">${a.type} • Match: ${a.match}% • ${a.channel} • ${a.date}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-3 py-1 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-semibold">${a.status}</span>
+                    <a href="${a.url}" target="_blank" rel="noreferrer" class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline">Portal ↗</a>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'six_month') {
+        return `
+          <div class="space-y-6">
+            <div class="rounded-2xl border border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 text-xs">
+              <p class="font-bold">Platform-Managed Six-Month Internship Program (CareerNexus AI)</p>
+              <p class="mt-0.5 text-slate-700 dark:text-slate-300">Managed internally by CareerNexus AI across 6 structured months. This is a platform-managed internship program, not an employment internship at Google, Amazon, or any external company.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${SIX_MONTH_STAGES.map((st) => `
+                <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                  <span class="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Month ${st.month}</span>
+                  <h3 class="text-sm font-bold mt-0.5">${st.title}</h3>
+                  <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${st.focus}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <h3 class="text-base font-bold">Internship Application Form</h3>
+                <input id="smAppName" value="${state.sixMonth.applicant}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                <select id="smDomain" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2">
+                  ${ALL_DOMAINS.map((d) => `<option value="${d}" ${state.sixMonth.domain === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input id="smElig" type="checkbox" ${state.sixMonth.eligibleConfirmed ? 'checked' : ''} />
+                  <span>I confirm eligibility and understand certificates/LORs require evaluation.</span>
+                </label>
+                <button onclick="
+                  state.sixMonth.applicant = document.getElementById('smAppName').value;
+                  state.sixMonth.domain = document.getElementById('smDomain').value;
+                  state.sixMonth.eligibleConfirmed = document.getElementById('smElig').checked;
+                  if (!state.sixMonth.eligibleConfirmed) { showToast('Confirm eligibility first.', 'error'); return; }
+                  showToast('Enrolled in Six-Month Platform Internship (' + state.sixMonth.domain + '). Offer ID: ' + state.sixMonth.offerId);
+                  render();
+                " class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Enroll & Issue Offer Letter ID</button>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+                <h3 class="text-base font-bold">Deliverable Submission (Domain: ${state.sixMonth.domain})</h3>
+                <p class="text-slate-500">Offer Letter ID: <span class="font-mono font-semibold">${state.sixMonth.offerId}</span> • Week ${state.sixMonth.completedWeeks}/24</p>
+                <input id="smSubTitle" placeholder="Deliverable title (e.g., Month 4 Implementation Lab)" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                <input id="smSubNotes" placeholder="Summary / repo notes" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                <button onclick="
+                  const t = document.getElementById('smSubTitle').value.trim();
+                  if (!t) { showToast('Enter a deliverable title.', 'error'); return; }
+                  state.sixMonth.submissions.unshift({ id: 'sub-' + Date.now(), title: t, date: new Date().toISOString().slice(0,10), status: 'Submitted for Evaluation' });
+                  state.sixMonth.completedWeeks = Math.min(24, state.sixMonth.completedWeeks + 1);
+                  showToast('Deliverable submitted.');
+                  render();
+                " class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold cursor-pointer">Submit Work</button>
+                <div class="space-y-1.5 pt-2">
+                  ${state.sixMonth.submissions.map((s) => `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex justify-between"><span>${s.title}</span><span class="font-semibold">${s.status}</span></div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'mock_interview') {
+        const bank = INTERVIEW_BANK[state.interview.category] || INTERVIEW_BANK.Technical;
+        const activeQ = bank[state.interview.qIndex % bank.length];
+        const ev = state.interview.latest;
+        return `
+          <div class="space-y-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-xl font-bold">AI Mock Interview</h2>
+                <div class="flex gap-2 text-xs">
+                  ${Object.keys(INTERVIEW_BANK).map((c) => `<button onclick="state.interview.category='${c}'; state.interview.qIndex=0; render();" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${state.interview.category === c ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">${c}</button>`).join('')}
+                </div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-indigo-600 dark:text-indigo-400">Question (${state.interview.category})</span>
+                  <div class="flex gap-2">
+                    <button onclick="speakText(\`${activeQ.replace(/`/g, '')}\`)" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">🔊 Speak</button>
+                    <button onclick="captureVoiceAnswer()" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">${state.interview.listening ? 'Listening...' : '🎤 Voice Input'}</button>
+                  </div>
+                </div>
+                <p class="text-sm font-semibold">${activeQ}</p>
+              </div>
+              <textarea id="mockAnsBox" rows="4" oninput="state.interview.answer = this.value" placeholder="Type or speak your answer..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs">${state.interview.answer}</textarea>
+              <button onclick="evaluateInterviewAnswer()" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Evaluate Answer</button>
+            </div>
+
+            ${ev ? `
+              <div class="rounded-2xl border border-emerald-500/30 bg-white dark:bg-slate-900 p-6 space-y-2 text-xs">
+                <h3 class="text-base font-bold">Performance Report — Overall: ${ev.overall}/100</h3>
+                <p class="font-semibold">Communication: ${ev.comm} • Technical: ${ev.tech} • Confidence: ${ev.confidence}</p>
+                <p>Strengths: ${ev.strengths.join('; ')}</p>
+                <p>Improvements: ${ev.weaknesses.join('; ')} • Tip: ${ev.tip}</p>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (nav === 'skill_dev') {
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+            <h2 class="text-xl font-bold">Skill Development</h2>
+            ${state.skills.map((s, i) => `
+              <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
+                <div class="flex justify-between font-bold"><span>${s.name} (${s.domain})</span><span>${s.progress}%</span></div>
+                <div class="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full bg-indigo-600" style="width:${s.progress}%"></div></div>
+                <div class="flex items-center justify-between pt-1">
+                  <span class="text-slate-500">Next: ${s.nextStep}</span>
+                  <button onclick="state.skills[${i}].progress = Math.min(100, state.skills[${i}].progress + 10); showToast('Updated skill progress.'); render();" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-semibold cursor-pointer">+10% Progress</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      if (nav === 'certificates') {
+        return `
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-xl font-bold">Certificates & LOR Status</h2>
+                  <p class="text-xs text-slate-500">Issued strictly upon evaluated work—never merely upon sign-up.</p>
+                </div>
+                <button onclick="issueCertificateFromInternship()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Generate Evaluated Certificate</button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                ${state.certificates.map((c) => `
+                  <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1">
+                    <p class="font-mono font-bold text-indigo-600 dark:text-indigo-400">${c.id}</p>
+                    <p class="font-bold text-sm">${c.title}</p>
+                    <p>Recipient: ${c.recipient} • Issued: ${c.issued}</p>
+                    <p class="text-slate-500">${c.basis}</p>
+                    <p class="font-medium pt-1">${c.lor}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 text-xs">
+              <h3 class="font-bold text-sm">Certificate Verification Lookup</h3>
+              <div class="flex gap-2 max-w-md">
+                <input value="${state.verifyLookupId}" oninput="state.verifyLookupId = this.value" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 font-mono" />
+                <button onclick="
+                  const found = state.certificates.find((x) => x.id.toLowerCase() === state.verifyLookupId.trim().toLowerCase());
+                  state.verifyLookupResult = found ? 'VERIFIED: ' + found.title + ' (' + found.recipient + ')' : 'No matching certificate found in session ledger.';
+                  render();
+                " class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white font-semibold cursor-pointer">Verify</button>
+              </div>
+              ${state.verifyLookupResult ? `<p class="font-semibold text-emerald-700 dark:text-emerald-300">${state.verifyLookupResult}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'analytics') {
+        return `
+          <div class="space-y-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+              <h2 class="text-xl font-bold mb-1">Career Analytics</h2>
+              <p class="text-xs text-slate-500 mb-4">Interactive Chart.js pipeline & activity chart</p>
+              <div class="h-64"><canvas id="analyticsFunnelChart"></canvas></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (nav === 'settings') {
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 max-w-xl text-xs">
+            <h2 class="text-xl font-bold">Settings</h2>
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <span>Dark Mode Theme</span>
+              <input type="checkbox" ${state.darkMode ? 'checked' : ''} onchange="state.darkMode = this.checked; document.documentElement.classList.toggle('dark', state.darkMode); render();" />
+            </label>
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <span>In-App Notifications</span>
+              <input type="checkbox" ${state.settings.inAppAlerts ? 'checked' : ''} onchange="state.settings.inAppAlerts = this.checked; showToast('Updated notification setting.');" />
+            </label>
+            <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer">
+              <span>Email Digests</span>
+              <input type="checkbox" ${state.settings.emailAlerts ? 'checked' : ''} onchange="state.settings.emailAlerts = this.checked; showToast('Updated email digest setting.');" />
+            </label>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+            <h2 class="text-xl font-bold">Help and Support</h2>
+            <p class="text-slate-500">CareerNexus AI ecosystem support. External company links open official career sites; certificates require evaluation.</p>
+            <input id="supSubj" placeholder="Subject" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+            <textarea id="supMsg" rows="3" placeholder="How can we help?" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2"></textarea>
+            <button onclick="
+              const s = document.getElementById('supSubj').value.trim();
+              if (!s) { showToast('Enter a subject.', 'error'); return; }
+              state.help.tickets.unshift({ id: 'TKT-' + Math.floor(200 + Math.random()*799), subject: s, status: 'Open' });
+              showToast('Support ticket created.');
+              render();
+            " class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Submit Ticket</button>
+          </div>
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-2.5">
+            <h3 class="font-bold text-base">Tickets</h3>
+            ${state.help.tickets.map((t) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between"><span class="font-semibold">${t.subject} (${t.id})</span><span class="font-semibold text-indigo-600">${t.status}</span></div>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminPortal() {
+      if (!state.admin.authenticated) {
+        return `
+          <div class="max-w-md mx-auto my-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-xs">
+            <h2 class="text-lg font-bold">Admin Dashboard Sign-In</h2>
+            <p class="text-slate-500">Default administrator username: <strong>Mantasha</strong>. Configure production admin password via environment variables during setup—never hardcode production credentials.</p>
+            ${state.admin.error ? `<p class="text-rose-600 font-semibold">${state.admin.error}</p>` : ''}
+            <div>
+              <label class="block font-semibold mb-1">Admin Username</label>
+              <input id="admUser" value="${state.admin.username}" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Setup / Environment Password</label>
+              <input id="admPass" type="password" placeholder="Enter configured setup password" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+            </div>
+            <button onclick="
+              const u = document.getElementById('admUser').value.trim();
+              const p = document.getElementById('admPass').value.trim();
+              if (u !== 'Mantasha') { state.admin.error = 'Default administrator username is Mantasha.'; render(); return; }
+              if (!p) { state.admin.error = 'Please enter the configured setup password.'; render(); return; }
+              state.admin.error = '';
+              state.admin.authenticated = true;
+              showToast('Signed in to Admin Dashboard as Mantasha.');
+              render();
+            " class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Sign In as Admin</button>
+          </div>
+        `;
+      }
+
+      const kpis = [
+        ['Total Registered Users', 1424],
+        ['Total Active Users', state.admin.users.filter((x) => x.status === 'Active').length + 980],
+        ['Total Students', 1190],
+        ['Total Job Applicants', 742],
+        ['Total Internship Applicants', 615],
+        ['Total Successful Applications', 184],
+        ['Total Companies Registered', state.admin.companies.length + 18],
+        ['Total AI-Generated Resumes', 2280],
+        ['Total Internships Issued', 310],
+        ['Total Certificates Generated', state.certificates.length + 240]
+      ];
+
+      const filteredUsers = state.admin.users.filter((u) => {
+        if (state.admin.degreeFilter !== 'ALL' && u.degree !== state.admin.degreeFilter) return false;
+        if (state.admin.statusFilter !== 'ALL' && u.status !== state.admin.statusFilter) return false;
+        if (state.admin.search.trim()) {
+          const q = state.admin.search.toLowerCase();
+          if (!`${u.name} ${u.email} ${u.location} ${u.domain}`.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="rounded-2xl bg-slate-900 text-white p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold text-indigo-300">Admin Session: Mantasha (Role-Gated)</span>
+              <h2 class="text-xl font-bold">Administrator Control Panel</h2>
+            </div>
+            <button onclick="state.admin.authenticated = false; state.portal = 'user'; render();" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold cursor-pointer">Lock Admin</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            ${kpis.map(([lbl, val]) => `
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+                <p class="text-[11px] text-slate-500">${lbl}</p>
+                <p class="text-xl font-bold mt-1">${val}</p>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+              <h3 class="text-sm font-bold mb-2">Registration & Application Growth (Sample)</h3>
+              <div class="h-56"><canvas id="adminGrowthChart"></canvas></div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
+              <h3 class="text-sm font-bold mb-2">Domain-Wise Student Distribution (Sample)</h3>
+              <div class="h-56"><canvas id="adminDomainChart"></canvas></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold">User Management</h3>
+              <div class="flex flex-wrap gap-2">
+                <input value="${state.admin.search}" oninput="state.admin.search = this.value; render();" placeholder="Search users..." class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5" />
+                <select onchange="state.admin.degreeFilter = this.value; render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5">
+                  <option value="ALL">All Degrees</option>
+                  ${ALL_DEGREES.map((d) => `<option value="${d}" ${state.admin.degreeFilter === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+                <select onchange="state.admin.statusFilter = this.value; render();" class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5">
+                  <option value="ALL">All Status</option>
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500"><th class="py-2 pr-3">Name</th><th class="py-2 px-3">Degree / Domain</th><th class="py-2 px-3">Location</th><th class="py-2 px-3">Internship</th><th class="py-2 px-3">Status</th><th class="py-2 pl-3 text-right">Actions</th></tr></thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${filteredUsers.map((u, idx) => `
+                    <tr>
+                      <td class="py-2.5 pr-3 font-semibold">${u.name}</td>
+                      <td class="py-2.5 px-3">${u.degree} • ${u.domain}</td>
+                      <td class="py-2.5 px-3">${u.location}</td>
+                      <td class="py-2.5 px-3">${u.internProgress}%</td>
+                      <td class="py-2.5 px-3 font-semibold">${u.status}</td>
+                      <td class="py-2.5 pl-3 text-right space-x-1">
+                        <button onclick="state.admin.users[${idx}].status = state.admin.users[${idx}].status === 'Active' ? 'Inactive' : 'Active'; showToast('Updated status.'); render();" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer">Toggle</button>
+                        ${u.id !== 'u-1' ? `<button onclick="state.admin.users.splice(${idx},1); showToast('Account removed.'); render();" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 dark:text-rose-300 cursor-pointer">Delete</button>` : ''}
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-xs">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <h3 class="text-base font-bold">Company Management (${state.admin.companies.length})</h3>
+              ${state.admin.companies.map((c) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between"><div><p class="font-bold">${c.name}</p><p class="text-slate-500">${c.domain} • ${c.contact}</p></div><span class="font-semibold text-emerald-600">Verified</span></div>`).join('')}
+              <div class="flex gap-2 pt-1">
+                <input id="admCompName" placeholder="Add company name" class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+                <button onclick="
+                  const n = document.getElementById('admCompName').value.trim();
+                  if (!n) return;
+                  state.admin.companies.push({ id: 'c-' + Date.now(), name: n, domain: 'Artificial Intelligence', contact: 'careers@' + n.toLowerCase().replace(/\W+/g,'') + '.example', verified: true });
+                  showToast('Added company ' + n);
+                  render();
+                " class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Add</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
+              <h3 class="text-base font-bold">Six-Month Internship Programs (${state.admin.programs.length})</h3>
+              ${state.admin.programs.map((p) => `<div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between"><div><p class="font-bold">${p.domain} (${p.duration})</p><p class="text-slate-500">Mentor: ${p.mentor}</p></div><span class="font-semibold text-indigo-600">${p.status}</span></div>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecruiterPortal() {
+      const allowed = state.profile.privacy !== 'private';
+      return `
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-xs">
+          <h2 class="text-xl font-bold">Company & Recruiter Portal (Consent Preview)</h2>
+          <p class="text-slate-500">Current candidate privacy setting: <strong>${state.profile.privacy}</strong>. Sensitive contact details are protected.</p>
+          ${!allowed ? `<div class="p-4 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-200 font-semibold">Candidate profile is Private. Change privacy in My Profile to preview recruiter access.</div>` : `
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+              <p class="text-sm font-bold">${state.profile.fullName} — ${state.profile.education.degree} (${state.profile.education.specialization})</p>
+              <p>${state.resume.summary}</p>
+              <p class="font-semibold">Skills: ${state.profile.technicalSkills.join(', ')}</p>
+              <button onclick="showToast('Interview invite note recorded for ${state.profile.fullName}.')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">Schedule Interview</button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderAuthModal() {
+      if (!state.authModal.open) return '';
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+          <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-xs">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold">Authentication — Email, OAuth & Recovery</h3>
+              <button onclick="state.authModal.open = false; render();" class="px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">✕</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="state.session.active = true; state.session.method = 'Google OAuth (Demo)'; state.authModal.open = false; state.portal = 'user'; state.nav = 'dashboard'; showToast('Signed in via Google OAuth.'); render();" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">Google OAuth</button>
+              <button onclick="state.session.active = true; state.session.method = 'GitHub OAuth (Demo)'; state.authModal.open = false; state.portal = 'user'; state.nav = 'dashboard'; showToast('Signed in via GitHub OAuth.'); render();" class="py-2 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold cursor-pointer">GitHub OAuth</button>
+            </div>
+            <div class="flex gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 p-1 font-semibold">
+              <button onclick="state.authModal.tab='login'; render();" class="flex-1 py-1.5 rounded-lg cursor-pointer ${state.authModal.tab === 'login' ? 'bg-white dark:bg-slate-900' : ''}">Login</button>
+              <button onclick="state.authModal.tab='register'; render();" class="flex-1 py-1.5 rounded-lg cursor-pointer ${state.authModal.tab === 'register' ? 'bg-white dark:bg-slate-900' : ''}">Register</button>
+              <button onclick="state.authModal.tab='forgot'; render();" class="flex-1 py-1.5 rounded-lg cursor-pointer ${state.authModal.tab === 'forgot' ? 'bg-white dark:bg-slate-900' : ''}">Forgot Password</button>
+            </div>
+            <div class="space-y-2.5">
+              ${state.authModal.tab === 'register' ? `<input id="authFullName" placeholder="Full Name" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />` : ''}
+              <input id="authEmailInp" type="email" value="${state.authModal.email}" placeholder="Email" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />
+              ${state.authModal.tab !== 'forgot' ? `<input id="authPassInp" type="password" placeholder="Password" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2" />` : ''}
+              <button onclick="
+                const em = document.getElementById('authEmailInp').value.trim() || 'student@careernexus.demo';
+                const nmEl = document.getElementById('authFullName');
+                if (nmEl && nmEl.value.trim()) { state.profile.fullName = nmEl.value.trim(); state.session.userName = nmEl.value.trim(); }
+                state.profile.email = em;
+                state.session.email = em;
+                state.session.active = true;
+                state.session.method = state.authModal.tab === 'forgot' ? 'Password Reset Sent' : 'Email Auth (Student Role)';
+                state.authModal.open = false;
+                state.portal = 'user';
+                state.nav = 'dashboard';
+                showToast(state.authModal.tab === 'forgot' ? 'Reset link sent to ' + em : 'Authenticated. Redirected to Dashboard.');
+                render();
+              " class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-semibold cursor-pointer">
+                ${state.authModal.tab === 'forgot' ? 'Send Reset Link' : state.authModal.tab === 'register' ? 'Register & Go to Dashboard' : 'Sign In'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================================================================
+    // 5. MAIN SHELL RENDERER
+    // ========================================================================
+    const USER_MENU = [
+      ['dashboard', '1. Dashboard'],
+      ['discover', '2. Discover My Field'],
+      ['profile', '3. My Profile'],
+      ['resume', '4. AI Resume Builder'],
+      ['ai_robot', '5. My Personal AI Robot'],
+      ['jobs', '6. Find Jobs'],
+      ['internships', '7. Find Internships'],
+      ['applications', '8. My Applications'],
+      ['six_month', '9. Six-Month Internship'],
+      ['mock_interview', '10. AI Mock Interview'],
+      ['skill_dev', '11. Skill Development'],
+      ['certificates', '12. Certificates'],
+      ['analytics', '13. Career Analytics'],
+      ['settings', '14. Settings'],
+      ['help', '15. Help and Support']
+    ];
+
+    function render() {
+      const root = document.getElementById('app');
+
+      if (!state.session.active) {
+        root.innerHTML = `
+          <div class="flex-1 flex flex-col justify-between">
+            <div class="max-w-md w-full mx-auto my-auto p-6">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4 text-center">
+                <h1 class="text-xl font-bold">Session Ended</h1>
+                <p class="text-xs text-slate-500">You have securely logged out of CareerNexus AI.</p>
+                <button onclick="state.session.active = true; state.portal = 'user'; state.nav = 'dashboard'; showToast('Session restored.'); render();" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold cursor-pointer">Sign Back In</button>
+              </div>
+            </div>
+            <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center">
+              <p class="text-sm font-semibold">Goodbye and see you again!</p>
+              <p class="text-xs text-slate-500 mt-1">CareerNexus AI • Agentic Career Ecosystem</p>
+            </footer>
+          </div>
+        `;
+        return;
+      }
+
+      root.innerHTML = `
+        ${state.toast ? `
+          <div class="fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-xs font-semibold text-white shadow-lg ${state.toast.type === 'error' ? 'bg-rose-600' : state.toast.type === 'info' ? 'bg-slate-900' : 'bg-emerald-600'}">
+            ${state.toast.message}
+          </div>
+        ` : ''}
+
+        <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
+          <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              ${state.portal === 'user' ? `<button onclick="state.mobileNavOpen = !state.mobileNavOpen; render();" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-800 cursor-pointer">☰</button>` : ''}
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-bold flex items-center justify-center">CN</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-base">CareerNexus AI</span>
+                  <span class="hidden sm:inline-block rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 text-[10px] font-semibold">Agentic Career Ecosystem</span>
+                </div>
+                <p class="text-[11px] text-slate-500">${state.profile.fullName} • ${state.session.method}</p>
+              </div>
+            </div>
+
+            <div class="hidden md:flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-xs font-semibold">
+              <button onclick="state.portal='user'; render();" class="px-3 py-1.5 rounded-lg cursor-pointer ${state.portal === 'user' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs' : ''}">User Dashboard</button>
+              <button onclick="state.portal='admin'; render();" class="px-3 py-1.5 rounded-lg cursor-pointer ${state.portal === 'admin' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs' : ''}">Admin Dashboard</button>
+              <button onclick="state.portal='recruiter'; render();" class="px-3 py-1.5 rounded-lg cursor-pointer ${state.portal === 'recruiter' ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-2xs' : ''}">Recruiter Portal</button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs">
+              <button onclick="state.authModal.open = true; render();" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold cursor-pointer">Sign In / OAuth</button>
+              <button onclick="state.darkMode = !state.darkMode; document.documentElement.classList.toggle('dark', state.darkMode); render();" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer" title="Toggle Light/Dark Mode">${state.darkMode ? '☀️' : '🌙'}</button>
+              <button onclick="state.session.active = false; state.admin.authenticated = false; render();" class="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300 font-semibold cursor-pointer">Logout</button>
+            </div>
+          </div>
+
+          <div class="flex md:hidden border-t border-slate-100 dark:border-slate-800 px-3 py-1.5 gap-1.5 text-xs font-semibold">
+            <button onclick="state.portal='user'; render();" class="flex-1 py-1 rounded-lg ${state.portal === 'user' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">User</button>
+            <button onclick="state.portal='admin'; render();" class="flex-1 py-1 rounded-lg ${state.portal === 'admin' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">Admin</button>
+            <button onclick="state.portal='recruiter'; render();" class="flex-1 py-1 rounded-lg ${state.portal === 'recruiter' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}">Recruiter</button>
+          </div>
+        </header>
+
+        <div class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-6 flex gap-6">
+          ${state.portal === 'user' ? `
+            <aside class="${state.mobileNavOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 shrink-0">
+              <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5 space-y-0.5">
+                ${USER_MENU.map(([id, label]) => `
+                  <button onclick="state.nav='${id}'; state.mobileNavOpen=false; render();" class="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${state.nav === id ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${label}</button>
+                `).join('')}
+              </div>
+            </aside>
+          ` : ''}
+
+          <main class="flex-1 min-w-0">
+            ${state.portal === 'admin' ? renderAdminPortal() : state.portal === 'recruiter' ? renderRecruiterPortal() : renderUserSection()}
+          </main>
+        </div>
+
+        ${renderAuthModal()}
+
+        <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 px-4 text-center">
+          <p class="text-sm font-semibold">Goodbye and see you again!</p>
+          <p class="text-xs text-slate-500 mt-1">CareerNexus AI • Demonstration & Sample Data Mode</p>
+        </footer>
+      `;
+
+      setTimeout(mountCharts, 0);
+    }
+
+    render();
+  </script>
+</body>
+</html>
